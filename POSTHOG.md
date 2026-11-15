@@ -79,6 +79,20 @@ Le client renvoie toujours le même lot depuis la tête de sa file : **un seul l
 - Côté app (à partir de la version qui suit 1.0.8) : un lot refusé est coupé en deux jusqu'à isoler la mutation fautive (`frontend/lib/sync-push.ts`), le reste de la file passe. La mutation isolée émet **`sync_mutation_rejected`** (`entity_type`, `operation`, `status`, `attempts`, `parked`) et reste dans `sync_queue` (`attempts`, `last_error`) ; après 3 refus elle est mise de côté (`parked: true`) et n'est plus renvoyée, sans être supprimée. Les erreurs réseau, 401, 408, 429 et 5xx gardent toute la file pour la synchro suivante.
 - Insights : « Synchro refusée : comptes touchés par jour », par `reason` (`6soWauVy`) et en total (`r1y8hssC`).
 - **Alerte** « Recall People : synchro refusée » sur `r1y8hssC` : vérification quotidienne, se déclenche dès qu'un compte est refusé dans la journée (seuil > 0), e-mail à Clément. Chaque refus est un bug et bloque la synchro d'un compte, d'où le seuil à zéro.
+- ⚠️ Les mutations de `sync_queue` sont sérialisées **au moment de l'enqueue** (`payload_json`) : corriger le format côté app ne répare pas celles déjà en file sur les téléphones. Un format refusé se corrige donc d'abord côté serveur. Cas réel : `hot_topic.payload.notifiedAt` au format SQLite `AAAA-MM-JJ HH:MM:SS` (écrit par `datetime('now')` dans `reminder.service.ts`), refusé du 21/10 au 06/11/2026 sur deux comptes, dont l'abonné ; le serveur accepte désormais ce format sur les dates d'un sujet chaud (UTC).
+
+#### Synchro acceptée (`sync_push_succeeded`)
+Émis côté serveur après chaque lot validé de `POST /api/sync/push` ou `/initialize` (`reportAcceptedSync`). Propriétés : `route`, `mutation_count`. Sert à repérer un blocage silencieux : l'app ne pousse que si sa file contient des mutations, donc un compte qui crée ou modifie (`note_created`, `contact_created`, `contact_edited`) sans `sync_push_succeeded` depuis plusieurs jours a une file bloquée, même sans refus 4xx (mutation mise de côté, erreur réseau répétée).
+
+```sql
+select person_id,
+  maxIf(timestamp, event in ('note_created', 'contact_created', 'contact_edited')) as last_change,
+  maxIf(timestamp, event = 'sync_push_succeeded') as last_sync
+from events
+where timestamp > now() - interval 30 day
+group by person_id
+having last_change > last_sync + interval 1 day
+```
 
 #### Observabilité IA
 - **Observabilité IA** : un **`$ai_generation`** par appel LLM (modèle, provider, tokens in/out, **coût**, latence, erreur), avec **privacy mode activé par défaut** : les prompts et outputs sont masqués :

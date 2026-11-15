@@ -33,6 +33,12 @@ const calendarDaySchema = z.string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .transform((day) => `${day}T12:00:00.000Z`);
 
+const sqliteUtcDateTimeSchema = z.string()
+  .regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d{1,3})?$/)
+  .transform((value) => `${value.replace(' ', 'T')}Z`);
+
+const syncDateTimeSchema = z.union([z.string().datetime(), sqliteUtcDateTimeSchema]);
+
 const eventDateSchema = z.union([z.string().datetime(), calendarDaySchema]);
 
 const contactPayloadSchema = z.object({
@@ -101,11 +107,11 @@ const hotTopicPayloadSchema = z.object({
   sourceNoteId: z.string().nullable().optional(),
   eventDate: eventDateSchema.nullable().optional(),
   birthdayContactId: z.string().nullable().optional(),
-  notifiedAt: z.string().datetime().nullable().optional(),
-  resolvedAt: z.string().datetime().nullable().optional(),
-  createdAt: z.string().datetime(),
-  updatedAt: z.string().datetime(),
-  deletedAt: z.string().datetime().nullable().optional(),
+  notifiedAt: syncDateTimeSchema.nullable().optional(),
+  resolvedAt: syncDateTimeSchema.nullable().optional(),
+  createdAt: syncDateTimeSchema,
+  updatedAt: syncDateTimeSchema,
+  deletedAt: syncDateTimeSchema.nullable().optional(),
 }).strict();
 
 const syncMutationSchema = z.discriminatedUnion('entityType', [
@@ -655,6 +661,13 @@ function reportRejectedSync(
   });
 }
 
+function reportAcceptedSync(userId: string, route: SyncWriteRoute, mutationCount: number): void {
+  captureServerEvent('sync_push_succeeded', userId, {
+    route,
+    mutation_count: mutationCount,
+  });
+}
+
 function rejectInvalidBody(c: any, userId: string, route: SyncWriteRoute, body: unknown, issues: z.ZodIssue[]) {
   const mutations = (body as { mutations?: unknown } | null)?.mutations;
   reportRejectedSync(userId, route, 400, 'invalid_body', {
@@ -721,6 +734,7 @@ syncRoutes.post('/initialize', async (c) => {
 
     // Transaction committed → fire authoritative product events (best-effort).
     emitAuthoritativeEvents(user.id, events);
+    reportAcceptedSync(user.id, 'initialize', validation.data.mutations.length);
 
     return c.json(result);
   } catch (error) {
@@ -744,6 +758,7 @@ syncRoutes.post('/push', async (c) => {
 
     // Transaction committed → fire authoritative product events (best-effort).
     emitAuthoritativeEvents(user.id, events);
+    reportAcceptedSync(user.id, 'push', validation.data.mutations.length);
 
     return c.json(result);
   } catch (error) {

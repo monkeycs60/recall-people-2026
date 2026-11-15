@@ -251,8 +251,8 @@ export const reminderService = {
       if (!notificationId) continue;
 
       await db.runAsync(
-        `UPDATE hot_topics SET notified_at = datetime('now') WHERE id = ?`,
-        [hotTopic.id]
+        'UPDATE hot_topics SET notified_at = ? WHERE id = ?',
+        [new Date().toISOString(), hotTopic.id]
       );
     }
   },

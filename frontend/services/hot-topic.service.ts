@@ -7,6 +7,7 @@ import { notificationService } from '@/services/notification.service';
 import { syncQueueService } from './sync-queue.service';
 import { analytics, AnalyticsEvent } from '@/lib/analytics';
 import { getResolutionValues } from '@/utils/hotTopicResolution';
+import { toNullableSyncIsoDate, toSyncIsoDate } from '@/lib/sync-date';
 
 type HotTopicSyncRow = {
   id: string;
@@ -35,11 +36,11 @@ const hotTopicRowToSyncPayload = (row: HotTopicSyncRow) => ({
   sourceNoteId: row.source_note_id,
   eventDate: row.event_date,
   birthdayContactId: row.birthday_contact_id,
-  notifiedAt: row.notified_at,
-  resolvedAt: row.resolved_at,
-  createdAt: row.created_at,
-  updatedAt: row.updated_at,
-  deletedAt: row.deleted_at,
+  notifiedAt: toNullableSyncIsoDate(row.notified_at),
+  resolvedAt: toNullableSyncIsoDate(row.resolved_at),
+  createdAt: toSyncIsoDate(row.created_at),
+  updatedAt: toSyncIsoDate(row.updated_at),
+  deletedAt: toNullableSyncIsoDate(row.deleted_at),
 });
 
 const enqueueHotTopic = async (id: string, operation: 'upsert' | 'delete'): Promise<void> => {

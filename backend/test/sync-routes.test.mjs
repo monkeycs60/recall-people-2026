@@ -450,3 +450,27 @@ test.after(async () => {
   delete globalThis.__syncTestCaptures;
   await cleanTsModule(suiteName);
 });
+
+test('POST /push accepts a hot topic notifiedAt written by SQLite datetime(now)', async () => {
+  const calls = [];
+  const response = await requestSync('/api/sync/push', hotTopicPrisma(calls), {
+    method: 'POST',
+    body: { mutations: [validHotTopicMutation({ notifiedAt: '2026-10-21 08:15:00' })] },
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(calls[0].create.notifiedAt.toISOString(), '2026-10-21T08:15:00.000Z');
+});
+
+test('POST /push reports accepted batches to PostHog', async () => {
+  globalThis.__syncTestCaptures = [];
+  const response = await requestSync('/api/sync/push', hotTopicPrisma([]), {
+    method: 'POST',
+    body: { mutations: [validHotTopicMutation()] },
+  });
+
+  assert.equal(response.status, 200);
+  const capture = globalThis.__syncTestCaptures.find((entry) => entry.event === 'sync_push_succeeded');
+  assert.equal(capture.distinctId, testUser.id);
+  assert.deepEqual(capture.properties, { route: 'push', mutation_count: 1 });
+});
