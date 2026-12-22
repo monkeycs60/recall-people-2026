@@ -5,7 +5,7 @@ description: QA de Recall People sur l'émulateur Android — démarrage fiable 
 
 # QA émulateur — Recall People
 
-Recette validée le 2026-07-10 (QA du chantier notifications). Compte de test : voir "QA Test Account" dans le CLAUDE.md racine. Règle d'or : créer les données via l'UI, jamais par seed/SQL.
+Recette validée le 2026-07-10 (QA du chantier notifications). Compte de test : section « Compte de test QA » du `AGENTS.md` racine. Règle d'or : créer les données via l'UI, jamais par seed/SQL.
 
 ## 1. Démarrage de l'environnement (dans l'ordre)
 
@@ -18,7 +18,7 @@ until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | t
 cd backend && (export PORT=8787; npm run dev > /tmp/backend-qa.log 2>&1 &)
 # vérifier: curl -s http://localhost:8787/ → 200
 
-# Metro — utiliser ./node_modules/.bin/expo, PAS `npx expo` (le hook RTK le réécrit en `npm expo` qui échoue)
+# Metro
 cd frontend && export EXPO_NO_DOTENV=1 EXPO_PUBLIC_API_URL=http://10.0.2.2:8787 REACT_NATIVE_PACKAGER_HOSTNAME=10.0.2.2
 ./node_modules/.bin/expo start --dev-client --port 8082 > /tmp/metro-qa.log 2>&1 &
 
@@ -29,14 +29,14 @@ adb -s emulator-5554 reverse tcp:8082 tcp:8082
 
 ## 2. Connecter le dev-client à Metro (fix "Unable to load script")
 
-Le deep link `recall-people://expo-development-client/?url=...` et le tap sur la ligne serveur du dev launcher ne suffisent PAS toujours. **Le chemin fiable** est la pref RN `debug_http_host` (build debug → `run-as` possible) :
+Le deep link `recall-people-dev://expo-development-client/?url=...` et le tap sur la ligne serveur du dev launcher ne suffisent PAS toujours. **Le chemin fiable** est la pref RN `debug_http_host` (build debug → `run-as` possible) :
 
 ```bash
 printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="debug_http_host">10.0.2.2:8082</string>\n</map>\n' > /tmp/rn_prefs.xml
 adb -s emulator-5554 push /tmp/rn_prefs.xml /data/local/tmp/rn_prefs.xml
-adb -s emulator-5554 shell "run-as com.monkeycs60.recallpeople2026 cp /data/local/tmp/rn_prefs.xml shared_prefs/com.monkeycs60.recallpeople2026_preferences.xml"
-adb -s emulator-5554 shell am force-stop com.monkeycs60.recallpeople2026
-adb -s emulator-5554 shell monkey -p com.monkeycs60.recallpeople2026 -c android.intent.category.LAUNCHER 1
+adb -s emulator-5554 shell "run-as com.monkeycs60.recallpeople2026.dev cp /data/local/tmp/rn_prefs.xml shared_prefs/com.monkeycs60.recallpeople2026.dev_preferences.xml"
+adb -s emulator-5554 shell am force-stop com.monkeycs60.recallpeople2026.dev
+adb -s emulator-5554 shell monkey -p com.monkeycs60.recallpeople2026.dev -c android.intent.category.LAUNCHER 1
 ```
 
 La pref persiste sur le disque AVD (survit aux reboots). Premier bundle ≈ 20 s + 5000 modules ; surveiller `grep Bundled /tmp/metro-qa.log`.
