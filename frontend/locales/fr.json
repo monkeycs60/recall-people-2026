@@ -942,7 +942,8 @@
       "recordingDuration": "Les enregistrements plus longs nécessitent premium",
       "aiAssistant": "Vous avez épuisé vos 10 messages mensuels à l'assistant. D'autres questions ce mois-ci ? Passez Pro pour des messages illimités.",
       "contactLimit": "Tu as atteint la limite de contacts gratuits",
-      "proactiveReminders": "Les rappels personnalisés sont réservés aux membres Pro"
+      "proactiveReminders": "Les rappels personnalisés sont réservés aux membres Pro",
+      "profile": "Plus de contacts, des enregistrements plus longs et l'assistant illimité"
     },
     "errors": {
       "purchaseFailed": "Echec de l'achat",
@@ -1248,5 +1249,13 @@
     "emptyTitle": "Pas encore de notes",
     "emptyBody": "Enregistre ta première note sur {{firstName}}.",
     "untitledNote": "Note sans titre"
+  },
+  "firstNoteReminder": {
+    "title": "Quand veux-tu prendre des nouvelles de {{firstName}} ?",
+    "description": "Recall People te préviendra la veille au soir et le matin même.",
+    "notNow": "Pas maintenant",
+    "topicTitle": "Prendre des nouvelles",
+    "scheduled": "Rappel prévu le {{date}}",
+    "notificationsOff": "Noté pour le {{date}}. Active les notifications pour être prévenu."
   }
 }

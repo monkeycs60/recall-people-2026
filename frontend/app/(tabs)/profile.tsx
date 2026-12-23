@@ -469,7 +469,7 @@ export default function ProfileScreen() {
       />
 
       <Modal visible={showPaywall} animationType="slide" presentationStyle="pageSheet">
-        <Paywall onClose={() => setShowPaywall(false)} />
+        <Paywall onClose={() => setShowPaywall(false)} reason="profile" />
       </Modal>
 
       {user && (

@@ -31,6 +31,7 @@ export const AnalyticsEvent = {
   NOTE_CREATED: 'note_created',
   CONTACT_CREATED: 'contact_created',
   REMINDER_SET: 'reminder_set',
+  FIRST_NOTE_REMINDER_OFFERED: 'first_note_reminder_offered',
   // Contact lifecycle (edits/deletes — creation lives in the capture funnel)
   CONTACT_EDITED: 'contact_edited',
   CONTACT_DELETED: 'contact_deleted',

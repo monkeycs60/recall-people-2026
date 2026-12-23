@@ -9,6 +9,7 @@ import { ExtractionResult, HotTopic, ResolvedTopic, ExtractedMemory } from '@/ty
 import { useContactsQuery, useCreateContact, useUpdateContact } from '@/hooks/useContactsQuery';
 import { useGroupsQuery } from '@/hooks/useGroupsQuery';
 import { useNotes } from '@/hooks/useNotes';
+import { useFirstNoteReminder } from '@/hooks/useFirstNoteReminder';
 import { hotTopicService } from '@/services/hot-topic.service';
 import { notificationService } from '@/services/notification.service';
 import { contactService } from '@/services/contact.service';
@@ -28,12 +29,15 @@ import { ContactInfoSection } from '@/components/review/ContactInfoSection';
 import { FactsSection } from '@/components/review/FactsSection';
 import { HotTopicsSection } from '@/components/review/HotTopicsSection';
 import { MemoriesSection } from '@/components/review/MemoriesSection';
+import { FirstNoteReminderSheet } from '@/components/review/FirstNoteReminderSheet';
 import { ResolvedTopicsSection } from '@/components/review/ResolvedTopicsSection';
 import { GroupsSection } from '@/components/review/GroupsSection';
 import { getLocaleDateStringLocale } from '@/utils/dateLocale';
 import { Paywall } from '@/components/Paywall';
 import { shouldApplyExtractedMeetingContext } from '@/utils/meetingContext';
 import { mergeLoves } from '@/utils/loves';
+import { isHotTopicTodayOrFuture } from '@/utils/hotTopics';
+import { shouldOfferFirstNoteReminder } from '@/lib/first-note-reminder';
 import { resolveReviewContactId, resolveReviewStringParam } from '@/utils/reviewParams';
 import { buildReviewResolutionTopics } from '@/utils/hotTopicResolution';
 import { computeExtractionFeedback, deriveInitialContactName } from '@/utils/extractionFeedback';
@@ -106,6 +110,7 @@ export default function ReviewScreen() {
 
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
+  const firstNoteReminder = useFirstNoteReminder();
   const [existingHotTopics, setExistingHotTopics] = useState<HotTopic[]>([]);
   const [showPaywall, setShowPaywall] = useState(false);
 
@@ -407,6 +412,10 @@ export default function ReviewScreen() {
     }
   };
 
+  const contactFirstName = contactId === 'new'
+    ? editedName.trim().split(' ')[0]
+    : extraction.contactIdentified.firstName;
+
   const handleSave = async () => {
     if (isSavingRef.current) return;
     isSavingRef.current = true;
@@ -481,6 +490,7 @@ export default function ReviewScreen() {
         await contactService.update(finalContactId, contactInfoUpdate);
       }
 
+      const previousNotesCount = await noteService.count();
       const note = await createNote({
         contactId: finalContactId,
         title: extraction.noteTitle,
@@ -494,6 +504,7 @@ export default function ReviewScreen() {
         transcription_length: editedTranscription?.length ?? 0,
       });
 
+      let hasUpcomingReminder = false;
       if (editableHotTopics.length > 0) {
         for (const index of selectedHotTopics) {
           const topic = editableHotTopics[index];
@@ -513,14 +524,12 @@ export default function ReviewScreen() {
           });
 
           if (eventDate) {
-            const contactName = contactId === 'new'
-              ? editedName.trim().split(' ')[0]
-              : extraction.contactIdentified.firstName;
+            hasUpcomingReminder ||= isHotTopicTodayOrFuture(eventDate, new Date());
             await notificationService.scheduleEventReminder(
               savedHotTopic.id,
               eventDate,
               topic.title,
-              contactName
+              contactFirstName
             );
             analytics.capture(AnalyticsEvent.REMINDER_SET, {
               source: 'hot_topic_event',
@@ -692,6 +701,14 @@ export default function ReviewScreen() {
       sendExtractionFeedback(reviewFeedback).catch(() => {});
 
       setRecordingState('idle');
+      if (shouldOfferFirstNoteReminder({ previousNotesCount, hasUpcomingReminder })) {
+        firstNoteReminder.offerReminder({
+          contactId: finalContactId,
+          contactName: contactFirstName,
+          noteId: note.id,
+        });
+        return;
+      }
       router.dismissTo(`/contact/${finalContactId}`);
     } catch (error) {
       console.error('Failed to save:', error);
@@ -976,6 +993,13 @@ export default function ReviewScreen() {
       <Modal visible={showPaywall} animationType="slide" presentationStyle="pageSheet">
         <Paywall onClose={() => setShowPaywall(false)} reason="contact_limit" />
       </Modal>
+
+      <FirstNoteReminderSheet
+        ref={firstNoteReminder.sheetRef}
+        firstName={contactFirstName}
+        onChoose={firstNoteReminder.scheduleReminder}
+        onDismiss={firstNoteReminder.openContact}
+      />
     </KeyboardAvoidingView>
   );
 }

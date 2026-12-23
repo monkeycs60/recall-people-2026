@@ -904,7 +904,8 @@
       "recordingDuration": "Longer recordings require premium",
       "aiAssistant": "You've used your 10 monthly Assistant messages. More questions this month? Upgrade to Pro for unlimited messages.",
       "contactLimit": "You've reached the free contacts limit",
-      "proactiveReminders": "Custom reminders are for Pro members only"
+      "proactiveReminders": "Custom reminders are for Pro members only",
+      "profile": "More contacts, longer recordings and an unlimited assistant"
     },
     "errors": {
       "purchaseFailed": "Purchase failed",
@@ -1254,5 +1255,13 @@
     "emptyTitle": "No notes yet",
     "emptyBody": "Record your first note about {{firstName}}.",
     "untitledNote": "Untitled note"
+  },
+  "firstNoteReminder": {
+    "title": "When do you want to catch up with {{firstName}}?",
+    "description": "Recall People will nudge you the evening before and that morning.",
+    "notNow": "Not now",
+    "topicTitle": "Catch up",
+    "scheduled": "Reminder set for {{date}}",
+    "notificationsOff": "Saved for {{date}}. Turn on notifications to be reminded."
   }
 }

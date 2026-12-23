@@ -152,14 +152,15 @@ export const hotTopicService = {
     eventDate?: string;
     birthdayContactId?: string;
     sourceNoteId?: string;
+    skipPostEventFollowUp?: boolean;
   }): Promise<HotTopic> => {
     const db = await getDatabase();
     const id = Crypto.randomUUID();
     const now = new Date().toISOString();
 
     await db.runAsync(
-      `INSERT INTO hot_topics (id, contact_id, title, context, status, event_date, birthday_contact_id, source_note_id, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO hot_topics (id, contact_id, title, context, status, event_date, birthday_contact_id, source_note_id, notified_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         data.contactId,
@@ -169,6 +170,7 @@ export const hotTopicService = {
         data.eventDate || null,
         data.birthdayContactId || null,
         data.sourceNoteId || null,
+        data.skipPostEventFollowUp ? now : null,
         now,
         now,
       ]

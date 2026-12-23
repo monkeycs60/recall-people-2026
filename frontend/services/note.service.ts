@@ -65,6 +65,12 @@ export const noteService = {
     }));
   },
 
+  count: async (): Promise<number> => {
+    const db = await getDatabase();
+    const result = await db.getFirstAsync<{ count: number }>('SELECT COUNT(*) as count FROM notes');
+    return result?.count ?? 0;
+  },
+
   create: async (data: {
     contactId: string;
     title?: string;

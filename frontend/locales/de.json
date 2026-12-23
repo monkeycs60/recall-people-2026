@@ -904,7 +904,8 @@
       "recordingDuration": "Längere Aufnahmen erfordern Premium",
       "aiAssistant": "Du hast deine 10 monatlichen Assistent-Nachrichten aufgebraucht. Noch Fragen diesen Monat? Upgrade auf Pro für unbegrenzte Nachrichten.",
       "contactLimit": "Du hast das Limit kostenloser Kontakte erreicht",
-      "proactiveReminders": "Personalisierte Erinnerungen sind nur für Pro-Mitglieder"
+      "proactiveReminders": "Personalisierte Erinnerungen sind nur für Pro-Mitglieder",
+      "profile": "Mehr Kontakte, längere Aufnahmen und unbegrenzter Assistent"
     },
     "errors": {
       "purchaseFailed": "Kauf fehlgeschlagen",
@@ -1254,5 +1255,13 @@
     "emptyTitle": "Noch keine Notizen",
     "emptyBody": "Nimm deine erste Notiz zu {{firstName}} auf.",
     "untitledNote": "Notiz ohne Titel"
+  },
+  "firstNoteReminder": {
+    "title": "Wann möchtest du dich wieder bei {{firstName}} melden?",
+    "description": "Recall People erinnert dich am Vorabend und am Morgen selbst.",
+    "notNow": "Nicht jetzt",
+    "topicTitle": "Wieder melden",
+    "scheduled": "Erinnerung am {{date}}",
+    "notificationsOff": "Für den {{date}} gespeichert. Aktiviere Mitteilungen, um erinnert zu werden."
   }
 }

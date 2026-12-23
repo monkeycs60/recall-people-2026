@@ -13,7 +13,7 @@ import { analytics, AnalyticsEvent } from '@/lib/analytics';
 const TERMS_URL = 'https://recallpeople.com/terms';
 const PRIVACY_URL = 'https://recallpeople.com/privacy';
 
-type PaywallReason = 'ai_search' | 'recording_duration' | 'ai_assistant' | 'contact_limit' | 'proactive_reminders';
+type PaywallReason = 'ai_search' | 'recording_duration' | 'ai_assistant' | 'contact_limit' | 'proactive_reminders' | 'profile';
 
 type ComparisonRow = {
   label: string;
@@ -24,10 +24,10 @@ type ComparisonRow = {
 
 type PaywallProps = {
   onClose: () => void;
-  reason?: PaywallReason;
+  reason: PaywallReason;
 };
 
-export function Paywall({ onClose, reason = 'contact_limit' }: PaywallProps) {
+export function Paywall({ onClose, reason }: PaywallProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const userId = useAuthStore((state) => state.user?.id);
@@ -157,8 +157,8 @@ export function Paywall({ onClose, reason = 'contact_limit' }: PaywallProps) {
         return t('paywall.reason.contactLimit');
       case 'proactive_reminders':
         return t('paywall.reason.proactiveReminders');
-      default:
-        return '';
+      case 'profile':
+        return t('paywall.reason.profile');
     }
   };
 

@@ -904,7 +904,8 @@
       "recordingDuration": "Le registrazioni piu lunghe richiedono premium",
       "aiAssistant": "Hai usato i tuoi 10 messaggi mensili dell'Assistente. Altre domande questo mese? Passa a Pro per messaggi illimitati.",
       "contactLimit": "Hai raggiunto il limite di contatti gratuiti",
-      "proactiveReminders": "I promemoria personalizzati sono riservati ai membri Pro"
+      "proactiveReminders": "I promemoria personalizzati sono riservati ai membri Pro",
+      "profile": "Più contatti, registrazioni più lunghe e assistente illimitato"
     },
     "errors": {
       "purchaseFailed": "Acquisto fallito",
@@ -1254,5 +1255,13 @@
     "emptyTitle": "Ancora nessuna nota",
     "emptyBody": "Registra la tua prima nota su {{firstName}}.",
     "untitledNote": "Nota senza titolo"
+  },
+  "firstNoteReminder": {
+    "title": "Quando vuoi risentire {{firstName}}?",
+    "description": "Recall People ti avviserà la sera prima e la mattina stessa.",
+    "notNow": "Non ora",
+    "topicTitle": "Risentirsi",
+    "scheduled": "Promemoria per il {{date}}",
+    "notificationsOff": "Salvato per il {{date}}. Attiva le notifiche per ricevere il promemoria."
   }
 }
